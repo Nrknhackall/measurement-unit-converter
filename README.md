@@ -9,3 +9,5 @@ py -3.12 -m unittest discover -s tests -v
 ```
 
 Output is rounded to six decimal places. Non-temperature quantities must be non-negative; temperature may be negative. This is a general conversion aid, not a calibration instrument.
+
+Values that exceed the converter's decimal arithmetic precision return an error instead of an uncaught arithmetic traceback.

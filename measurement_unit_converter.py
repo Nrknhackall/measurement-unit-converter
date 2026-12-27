@@ -1,6 +1,6 @@
 """Convert common measurements using Decimal arithmetic."""
 from __future__ import annotations
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, DecimalException, InvalidOperation, ROUND_HALF_UP
 import argparse
 
 UNITS={
@@ -22,15 +22,18 @@ def convert(value,source:str,target:str)->Decimal:
     if category!=out_category: raise ValueError("source and target units must be in the same category")
     amount=dec(value)
     if category!="temperature" and amount<0: raise ValueError("length, mass, and volume cannot be negative")
-    if source=="c": base=amount
-    elif source=="f": base=(amount-32)*Decimal(5)/Decimal(9)
-    elif source=="k": base=amount-Decimal("273.15")
-    else: base=amount*factor
-    if target=="c": result=base
-    elif target=="f": result=base*Decimal(9)/Decimal(5)+32
-    elif target=="k": result=base+Decimal("273.15")
-    else: result=base/out_factor
-    return result.quantize(Decimal("0.000001"),rounding=ROUND_HALF_UP)
+    try:
+        if source=="c": base=amount
+        elif source=="f": base=(amount-32)*Decimal(5)/Decimal(9)
+        elif source=="k": base=amount-Decimal("273.15")
+        else: base=amount*factor
+        if target=="c": result=base
+        elif target=="f": result=base*Decimal(9)/Decimal(5)+32
+        elif target=="k": result=base+Decimal("273.15")
+        else: result=base/out_factor
+        return result.quantize(Decimal("0.000001"),rounding=ROUND_HALF_UP)
+    except DecimalException as exc:
+        raise ValueError("value exceeds supported conversion precision") from exc
 
 def main():
     parser=argparse.ArgumentParser(description="Convert length, mass, volume, and temperature units offline.")

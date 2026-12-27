@@ -17,5 +17,8 @@ class ConvertTests(unittest.TestCase):
         with self.assertRaises(ValueError): convert(-1,"m","cm")
     def test_nonfinite_rejected(self):
         with self.assertRaises(ValueError): convert("NaN","c","f")
+    def test_extreme_value_returns_clear_precision_error(self):
+        with self.assertRaisesRegex(ValueError,"supported conversion precision"):
+            convert("1e100","m","cm")
 
 if __name__=="__main__": unittest.main()
